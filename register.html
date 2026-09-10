@@ -51,7 +51,7 @@
         </div>
 
         <div class="register-box">
-          <form action="#" method="POST">
+          <form action="php/auth/register.php" method="POST">
             <div class="form-group">
               <label for="name"> Full Name <span>*</span> </label>
 
@@ -118,3 +118,14 @@
     </main>
   </body>
 </html>
+<script>
+  const params = new URLSearchParams(window.location.search);
+
+  if (params.get("success") === "1") {
+    document.getElementById("success-message").style.display = "block";
+
+    setTimeout(function () {
+      window.location.href = "dashboard.html";
+    }, 2000);
+  }
+</script>

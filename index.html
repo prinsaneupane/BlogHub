@@ -9,7 +9,19 @@
     <link rel="stylesheet" href="./css/stylesheet.css" />
     <link rel="stylesheet" href="./css/home.css" />
   </head>
+  <p
+    id="registration-message"
+    style="display: none; color: green; text-align: center"
+  >
+    Registration successful!
+  </p>
+  <script>
+    const params = new URLSearchParams(window.location.search);
 
+    if (params.get("registered") === "1") {
+      document.getElementById("registration-message").style.display = "block";
+    }
+  </script>
   <body>
     <!-- Navbar -->
     <header class="site-header">

@@ -54,8 +54,14 @@
               Continue reading, sharing and discovering stories that matter.
             </p>
           </div>
-
-          <form action="#" method="POST">
+          <p
+            id="register-success"
+            class="success-message"
+            style="display: none"
+          >
+            Registration successful. Please log in.
+          </p>
+          <form action="php/auth/login.php" method="POST">
             <div class="form-group">
               <label for="email"> Email Address </label>
 
@@ -101,5 +107,12 @@
         </div>
       </div>
     </main>
+    <script>
+      const params = new URLSearchParams(window.location.search);
+
+      if (params.get("registered") === "1") {
+        document.getElementById("register-success").style.display = "block";
+      }
+    </script>
   </body>
 </html>
