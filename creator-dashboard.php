@@ -1,4 +1,4 @@
-<<?php
+<?php
 
 error_reporting(E_ALL);
 ini_set('display_errors', 1);
@@ -46,6 +46,33 @@ mysqli_stmt_execute($stories_stmt);
 
 $stories_result = mysqli_stmt_get_result($stories_stmt);
 
+$published_sql = "SELECT COUNT(*) AS published_stories
+                  FROM story
+                  WHERE user_id = ?
+                  AND status = 'published'";
+
+$published_stmt = mysqli_prepare($conn, $published_sql);
+mysqli_stmt_bind_param($published_stmt, "i", $user_id);
+mysqli_stmt_execute($published_stmt);
+
+$published_result = mysqli_stmt_get_result($published_stmt);
+$published_row = mysqli_fetch_assoc($published_result);
+
+$published_stories = $published_row["published_stories"];
+
+$draft_sql = "SELECT COUNT(*) AS draft_stories
+              FROM story
+              WHERE user_id = ?
+              AND status = 'draft'";
+
+$draft_stmt = mysqli_prepare($conn, $draft_sql);
+mysqli_stmt_bind_param($draft_stmt, "i", $user_id);
+mysqli_stmt_execute($draft_stmt);
+
+$draft_result = mysqli_stmt_get_result($draft_stmt);
+$draft_row = mysqli_fetch_assoc($draft_result);
+
+$draft_stories = $draft_row["draft_stories"];
 ?>
 
 
@@ -109,12 +136,12 @@ $stories_result = mysqli_stmt_get_result($stories_stmt);
 
             <div class="stat-card">
                 <p>Published</p>
-                <h2>0</h2>
+                <h2><?php echo $published_stories; ?></h2>
             </div>
 
             <div class="stat-card">
                 <p>Drafts</p>
-                <h2>0</h2>
+                <h2><?php echo $draft_stories; ?></h2>
             </div>
 
         </div>
