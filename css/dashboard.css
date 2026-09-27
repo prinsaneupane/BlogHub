@@ -212,3 +212,67 @@ body {
     flex-direction: column;
   }
 }
+.delete-modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+
+  background: rgba(0, 0, 0, 0.45);
+
+  align-items: center;
+  justify-content: center;
+
+  z-index: 9999;
+}
+
+.delete-card {
+  width: 420px;
+  max-width: calc(100% - 40px);
+
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 30px;
+
+  box-shadow: 0 15px 45px rgba(0, 0, 0, 0.18);
+}
+
+.delete-card h2 {
+  margin: 0 0 12px;
+  font-family: Georgia, serif;
+  color: #2a211b;
+}
+
+.delete-card p {
+  margin: 0;
+  color: #75655a;
+  line-height: 1.6;
+}
+
+.delete-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+
+  margin-top: 25px;
+}
+
+.cancel-btn,
+.confirm-delete-btn {
+  padding: 11px 18px;
+  border-radius: 8px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.cancel-btn {
+  background: #ffffff;
+  border: 1px solid #ddd0c5;
+  color: #4e4239;
+}
+
+.confirm-delete-btn {
+  background: #c9473d;
+  border: 1px solid #c9473d;
+  color: #ffffff;
+  text-decoration: none;
+}

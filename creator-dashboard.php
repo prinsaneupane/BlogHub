@@ -175,8 +175,12 @@ $draft_stories = $draft_row["draft_stories"];
                             </td>
 
                             <td>
-                                <a href="#" class="edit-btn">Edit</a>
-                                <a href="#" class="delete-btn">Delete</a>
+                                <a href="edit-story.php?id=<?php echo $story["story_id"]; ?>" class="edit-btn"> Edit</a>
+                                <a href="#"
+                                 class="delete-btn"
+                                 onclick="openDeleteModal(<?php echo $story['story_id']; ?>); return false;">
+                                  Delete
+                                </a>
                             </td>
                         </tr>
 
@@ -201,6 +205,40 @@ $draft_stories = $draft_row["draft_stories"];
     </main>
 
 </div>
+<div id="deleteModal" class="delete-modal">
+    <div class="delete-card">
 
+        <h2>Delete Story?</h2>
+
+        <p>
+            Are you sure you want to delete this story?
+            This action cannot be undone.
+        </p>
+
+        <div class="delete-actions">
+            <button type="button" class="cancel-btn" onclick="closeDeleteModal()">
+                Cancel
+            </button>
+
+            <a id="confirmDeleteBtn" class="confirm-delete-btn">
+                Yes, Delete
+            </a>
+        </div>
+
+    </div>
+</div>
+
+<script>
+function openDeleteModal(storyId) {
+    document.getElementById("deleteModal").style.display = "flex";
+
+    document.getElementById("confirmDeleteBtn").href =
+        "php/story/delete-story.php?id=" + storyId;
+}
+
+function closeDeleteModal() {
+    document.getElementById("deleteModal").style.display = "none";
+}
+</script>
 </body>
 </html>
