@@ -1,20 +1,17 @@
 <?php
-
-session_start();
-
-if (!isset($_SESSION["user_id"])) {
-    header("Location: login.html");
-    exit();
-}
-
+require_once __DIR__ . '/php/config/session.php';
+require_login('add-story.php');
 require_once "php/config/db.php";
 
 $category_sql = "SELECT category_id, category_name
                  FROM category
                  ORDER BY category_name";
 
-$category_result = mysqli_query($conn, $category_sql);
+$category_stmt = mysqli_prepare($conn, $category_sql);
+mysqli_stmt_execute($category_stmt);
+$category_result = mysqli_stmt_get_result($category_stmt);
 
+require __DIR__ . '/php/story/editor-state.php';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -26,7 +23,11 @@ $category_result = mysqli_query($conn, $category_sql);
 
     <link rel="stylesheet" href="css/stylesheet.css">
     <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="js/quill/quill.snow.css">
     <link rel="stylesheet" href="css/add-story.css">
+    <link rel="stylesheet" href="css/story-content.css">
+    <script src="js/quill/quill.js" defer></script>
+    <script src="js/rich-editor.js" defer></script>
 </head>
 
 <body>
@@ -34,32 +35,7 @@ $category_result = mysqli_query($conn, $category_sql);
 <div class="dashboard-layout">
 
     <!-- SIDEBAR -->
-    <aside class="sidebar">
-
-        <div class="creator-info">
-
-            <div class="avatar">
-                <?php echo strtoupper(substr($_SESSION["full_name"], 0, 1)); ?>
-            </div>
-
-            <h3>
-                <?php echo htmlspecialchars($_SESSION["full_name"]); ?>
-            </h3>
-
-            <p>
-                <?php echo htmlspecialchars($_SESSION["email"]); ?>
-            </p>
-
-        </div>
-
-        <nav class="sidebar-nav">
-            <a href="creator-dashboard.php">My Stories</a>
-            <a href="add-story.php" class="active">Add Story</a>
-            <a href="#">Profile</a>
-            <a href="php/auth/logout.php">Log Out</a>
-        </nav>
-
-    </aside>
+    <?php require __DIR__ . '/php/sidebar.php'; ?>
 
 
     <!-- MAIN CONTENT -->
@@ -71,8 +47,12 @@ $category_result = mysqli_query($conn, $category_sql);
         </div>
 
 
-        <form action="php/story/create-story.php" method="POST" enctype="multipart/form-data">
+        <form action="php/story/create-story.php" method="POST">
+            <?php csrf_input(); ?>
 
+            <?php if ($formError): ?>
+                <p class="form-error" role="alert"><?= htmlspecialchars($formError) ?></p>
+            <?php endif; ?>
             <div class="story-form-layout">
 
                 <!-- LEFT -->
@@ -85,6 +65,7 @@ $category_result = mysqli_query($conn, $category_sql);
                             type="text"
                             id="title"
                             name="title"
+                            value="<?= htmlspecialchars($story['title']) ?>"
                             placeholder="Give your story a compelling title..."
                             required
                         >
@@ -102,7 +83,7 @@ $category_result = mysqli_query($conn, $category_sql);
 
                             <?php while ($category = mysqli_fetch_assoc($category_result)): ?>
 
-                                <option value="<?php echo $category["category_id"]; ?>">
+                                <option value="<?php echo $category["category_id"]; ?>" <?= $category['category_id'] == $story['category_id'] ? 'selected' : '' ?>>
                                     <?php echo htmlspecialchars($category["category_name"]); ?>
                                 </option>
 
@@ -112,16 +93,7 @@ $category_result = mysqli_query($conn, $category_sql);
                     </div>
 
 
-                    <div class="form-group">
-                        <label for="content">Story Content *</label>
-
-                        <textarea
-                            id="content"
-                            name="content"
-                            placeholder="Begin your story here. Be honest, be vivid, be you..."
-                            required
-                        ></textarea>
-                    </div>
+                    <?php require __DIR__ . '/php/story/editor.php'; ?>
 
                 </div>
 
@@ -129,33 +101,15 @@ $category_result = mysqli_query($conn, $category_sql);
                 <!-- RIGHT -->
                 <div class="story-side">
 
-                    <div class="cover-card">
-
-                        <h3>Cover Image</h3>
-
-                        <div class="upload-box">
-
-                            <p>Upload a cover image</p>
-                            <small>JPG, JPEG or PNG</small>
-
-                            <input
-                                type="file"
-                                name="cover_image"
-                                id="cover_image"
-                                accept=".jpg,.jpeg,.png"
-                            >
-
-                        </div>
-
-                    </div>
-
+                    <?php require __DIR__ . '/php/story/editor-preview.php'; ?>
 
                     <div class="publish-card">
 
                         <h3>Publish</h3>
+                        <button type="button" class="draft-btn" id="preview-button">Preview</button>
 
                         <button
-                            type="submit"
+                            type="submit" disabled
                             name="action"
                             value="publish"
                             class="publish-btn"
@@ -164,7 +118,7 @@ $category_result = mysqli_query($conn, $category_sql);
                         </button>
 
                         <button
-                            type="submit"
+                            type="submit" disabled
                             name="action"
                             value="draft"
                             class="draft-btn"

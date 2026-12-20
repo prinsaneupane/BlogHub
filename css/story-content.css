@@ -1,0 +1,18 @@
+.story-content { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.7; }
+.story-content p, .story-content h2, .story-content h3 { margin: 0; }
+.story-content h2 { font-size: 1.5em; }
+.story-content h3 { font-size: 1.25em; }
+.story-content blockquote { border-left: 4px solid #d8b99e; padding-left: 16px; margin: 8px 0; }
+.story-content a { color: #a4501c; text-decoration: underline; }
+.story-content ul, .story-content ol { padding-left: 1.5em; margin: 0; }
+.story-content .ql-align-center { text-align: center; }
+.story-content .ql-align-right { text-align: right; }
+.story-content .ql-align-justify { text-align: justify; }
+.story-content .ql-indent-1 { padding-left: 3em; }
+.story-content .ql-indent-2 { padding-left: 6em; }
+.story-content .ql-indent-3 { padding-left: 9em; }
+.story-content .ql-indent-4 { padding-left: 12em; }
+.story-content .ql-indent-5 { padding-left: 15em; }
+.story-content .ql-indent-6 { padding-left: 18em; }
+.story-content .ql-indent-7 { padding-left: 21em; }
+.story-content .ql-indent-8 { padding-left: 24em; }

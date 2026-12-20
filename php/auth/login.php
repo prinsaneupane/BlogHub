@@ -1,40 +1,38 @@
 <?php
+require_once __DIR__ . '/../config/session.php';
+require_once __DIR__ . '/attempts.php';
+check_post('login.php');
+if (isset($_SESSION['user_id'])) {
+    redirect_to('../../index.php');
+}
+$next = destination(field('next'));
+$email = trim(field('email'));
+$password = field('password');
+$_SESSION['error'] = 'Invalid email or password.';
 
-session_start();
+if (strlen($email) <= 150 && filter_var($email, FILTER_VALIDATE_EMAIL) && $password !== '') {
+    if (!login_attempt($email)) {
+        $_SESSION['error'] = 'Too many attempts. Please try again in 15 minutes.';
+    } else {
+        require_once __DIR__ . '/../config/db.php';
+        $stmt = mysqli_prepare($conn, 'SELECT user_id, full_name, email, profile_image, password FROM user WHERE email = ?');
+        mysqli_stmt_bind_param($stmt, 's', $email);
+        mysqli_stmt_execute($stmt);
+        $user = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
 
-require_once "../config/db.php";
-
-if ($_SERVER["REQUEST_METHOD"] == "POST") {
-
-    $email = trim($_POST["email"]);
-    $password = $_POST["password"];
-
-    $sql = "SELECT user_id, full_name, email, password
-            FROM user
-            WHERE email = ?
-            LIMIT 1";
-
-    $stmt = mysqli_prepare($conn, $sql);
-
-    mysqli_stmt_bind_param($stmt, "s", $email);
-    mysqli_stmt_execute($stmt);
-
-    $result = mysqli_stmt_get_result($stmt);
-
-    if ($user = mysqli_fetch_assoc($result)) {
-
-        if (password_verify($password, $user["password"])) {
-
-            $_SESSION["user_id"] = $user["user_id"];
-            $_SESSION["full_name"] = $user["full_name"];
-            $_SESSION["email"] = $user["email"];
-
-            header("Location: ../../creator-dashboard.php");
-            exit();
+        if ($user && password_verify($password, $user['password'])) {
+            login_attempt($email, true);
+            renew_session();
+            $_SESSION = [
+                'user_id' => $user['user_id'],
+                'full_name' => $user['full_name'],
+                'email' => $user['email'],
+                'profile_image' => $user['profile_image'],
+                'last_active' => time(),
+                'csrf' => bin2hex(random_bytes(32))
+            ];
+            redirect_to('../../' . $next);
         }
     }
-
-    header("Location: ../../login.html?error=1");
-    exit();
 }
-?>
+redirect_to('../../login.php?next=' . urlencode($next));

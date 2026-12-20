@@ -5,10 +5,7 @@ $username = "root";
 $password = "Root@123";
 $database = "bloghub";
 
+require_once __DIR__ . '/session.php';
+mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 $conn = mysqli_connect($host, $username, $password, $database);
-
-if (!$conn) {
-    die("Database connection failed: " . mysqli_connect_error());
-}
-
-?>
+mysqli_set_charset($conn, 'utf8mb4');

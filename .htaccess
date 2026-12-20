@@ -1,0 +1,6 @@
+# Serve the PHP homepage and preserve old bookmarks after the HTML conversion.
+DirectoryIndex index.php
+RewriteEngine On
+RewriteBase /Bloghub/
+RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+RewriteRule ^(index|login|register)\.html$ $1.php [R=302,L]

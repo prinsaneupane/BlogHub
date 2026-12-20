@@ -1,55 +1,26 @@
 <?php
+require_once __DIR__ . '/validate.php';
+$story_id = valid_id(field('story_id'));
+[$title, $category_id, $content, $status] = story_fields($conn, $story_id);
 
-session_start();
+$sql = "UPDATE story
+        SET title = ?,
+            category_id = ?,
+            content = ?,
+            status = ?
+        WHERE story_id = ?
+        AND user_id = ?";
 
-require_once "../config/db.php";
+$stmt = mysqli_prepare($conn, $sql);
 
-if (!isset($_SESSION["user_id"])) {
-    header("Location: ../../login.html");
-    exit();
-}
-
-if ($_SERVER["REQUEST_METHOD"] == "POST") {
-
-    $user_id = $_SESSION["user_id"];
-    $story_id = (int) $_POST["story_id"];
-
-    $title = trim($_POST["title"]);
-    $category_id = (int) $_POST["category_id"];
-    $content = trim($_POST["content"]);
-
-    $action = $_POST["action"];
-
-    if ($action === "publish") {
-        $status = "published";
-    } else {
-        $status = "draft";
-    }
-
-    $sql = "UPDATE story
-            SET title = ?,
-                category_id = ?,
-                content = ?,
-                status = ?
-            WHERE story_id = ?
-            AND user_id = ?";
-
-    $stmt = mysqli_prepare($conn, $sql);
-
-    mysqli_stmt_bind_param(
-        $stmt,
-        "sissii",
-        $title,
-        $category_id,
-        $content,
-        $status,
-        $story_id,
-        $user_id
-    );
-
-    mysqli_stmt_execute($stmt);
-
-    header("Location: ../../creator-dashboard.php?updated=1");
-    exit();
-}
-?>
+mysqli_stmt_bind_param(
+    $stmt,
+    "sissii",
+    $title,
+    $category_id,
+    $content,
+    $status,
+    $story_id,
+    $user_id
+);
+save_story($stmt, $story_id, $content);

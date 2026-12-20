@@ -1,32 +1,48 @@
 <?php
+require_once __DIR__ . '/../config/session.php';
+check_post('register.php');
+require_once __DIR__ . "/validation.php";
+if (isset($_SESSION['user_id'])) {
+    redirect_to('../../index.php');
+}
+$next = urlencode(destination(field('next')));
+$name = trim(field('name'));
+$email = trim(field('email'));
+$password = field('password');
 
-error_reporting(E_ALL);
-ini_set('display_errors', 1);
-
-require_once "../config/db.php";
-
-if ($_SERVER["REQUEST_METHOD"] == "POST") {
-
-    $full_name = $_POST["name"];
-    $email = $_POST["email"];
-    $password = $_POST["password"];
-    $confirm_password = $_POST["confirm_password"];
-
-    if ($password != $confirm_password) {
-        die("Passwords do not match.");
-    }
-
-    $hashed_password = password_hash($password, PASSWORD_DEFAULT);
-
-    $sql = "INSERT INTO user (full_name, email, password)
-            VALUES ('$full_name', '$email', '$hashed_password')";
-
-   if (mysqli_query($conn, $sql)) {
-   header("Location: ../../login.html?registered=1");
-    exit();
-} else {
-        echo "Error: " . mysqli_error($conn);
-    }
+function registration_error($message) {
+    $_SESSION['error'] = $message;
+    redirect_to('../../register.php?next=' . urlencode(destination(field('next'))));
 }
 
-?>
+if (!valid_name($name)) {
+    registration_error('Enter a name containing letters, up to 100 characters.');
+}
+if (!valid_email($email)) {
+    registration_error('Enter a valid email address, up to 150 characters.');
+}
+if (!valid_new_password($password)) {
+    registration_error('Use at least 8 characters and at most 72 bytes for your password.');
+}
+if ($password !== field('confirm_password')) {
+    registration_error('Passwords do not match.');
+}
+
+require_once __DIR__ . '/../config/db.php';
+$hash = password_hash($password, PASSWORD_DEFAULT);
+$stmt = mysqli_prepare($conn, 'INSERT INTO user (full_name, email, password) VALUES (?, ?, ?)');
+mysqli_stmt_bind_param($stmt, 'sss', $name, $email, $hash);
+try {
+    mysqli_stmt_execute($stmt);
+} catch (mysqli_sql_exception $error) {
+    // The unique email index also prevents simultaneous duplicate registrations.
+    if ($error->getCode() === 1062) {
+        registration_error('This email is already registered. Please log in.');
+    }
+    if ($error->getCode() === 1366) {
+        registration_error('The database cannot store some characters in your name. Please use Latin letters for now.');
+    }
+    throw $error;
+}
+$_SESSION['registered'] = true;
+redirect_to('../../login.php?next=' . $next);

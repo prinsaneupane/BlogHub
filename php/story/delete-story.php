@@ -1,21 +1,6 @@
 <?php
-
-session_start();
-
-require_once "../config/db.php";
-
-if (!isset($_SESSION["user_id"])) {
-    header("Location: ../../login.html");
-    exit();
-}
-
-if (!isset($_GET["id"])) {
-    header("Location: ../../creator-dashboard.php");
-    exit();
-}
-
-$story_id = (int) $_GET["id"];
-$user_id = $_SESSION["user_id"];
+require_once __DIR__ . '/validate.php';
+$story_id = valid_id(field('story_id'));
 
 $sql = "DELETE FROM story
         WHERE story_id = ?
@@ -29,10 +14,5 @@ mysqli_stmt_bind_param(
     $story_id,
     $user_id
 );
-
 mysqli_stmt_execute($stmt);
-
-header("Location: ../../creator-dashboard.php?deleted=1");
-exit();
-
-?>
+redirect_to('../../creator-dashboard.php');
