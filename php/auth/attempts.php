@@ -6,8 +6,8 @@ function login_attempt($email, $success = false) {
     if (!is_dir($dir) && !@mkdir($dir, 0700) && !is_dir($dir)) {
         throw new RuntimeException();
     }
-    if (is_link($dir) || (fileperms($dir) & 0077) ||
-        (function_exists('posix_geteuid') && fileowner($dir) !== posix_geteuid())) {
+    if (is_link($dir) || (function_exists('posix_geteuid') &&
+        ((fileperms($dir) & 0077) || fileowner($dir) !== posix_geteuid()))) {
         throw new RuntimeException();
     }
     $file = fopen($dir . '/attempts.json', 'c+');

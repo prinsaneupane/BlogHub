@@ -69,7 +69,7 @@ if ($action === 'upload' || $action === 'remove') {
 }
 
 if ($action === 'password') {
-    if (!password_verify($current, $user['password'])) {
+    if ($current === '' || !password_verify($current, $user['password'])) {
         profile_message('The current password is incorrect.');
     }
     $password = field('password');
@@ -83,9 +83,13 @@ if ($action === 'password') {
         profile_message('Choose a different password from your current one.');
     }
     $hash = password_hash($password, PASSWORD_DEFAULT);
-    $stmt = mysqli_prepare($conn, 'UPDATE user SET password = ? WHERE user_id = ? AND BINARY password = ?');
+    $stmt = mysqli_prepare($conn, 'UPDATE user SET password = ? WHERE user_id = ? AND password = ?');
     mysqli_stmt_bind_param($stmt, 'sis', $hash, $user_id, $user['password']);
-    mysqli_stmt_execute($stmt);
+    try {
+        mysqli_stmt_execute($stmt);
+    } catch (mysqli_sql_exception $error) {
+        profile_message('Unable to update your password right now. Please try again.');
+    }
     if (mysqli_stmt_affected_rows($stmt) !== 1) {
         profile_message('Your password changed. Please try again.');
     }

@@ -22,6 +22,16 @@ $count_row = mysqli_fetch_assoc($count_result);
 $total_stories = $count_row["total_stories"];
 
 
+/* FETCH CATEGORIES FOR FILTER */
+
+$categories_sql = "SELECT category_id, category_name
+                   FROM category
+                   ORDER BY category_name ASC";
+$categories_stmt = mysqli_prepare($conn, $categories_sql);
+mysqli_stmt_execute($categories_stmt);
+$categories = mysqli_fetch_all(mysqli_stmt_get_result($categories_stmt), MYSQLI_ASSOC);
+
+
 /* FETCH USER STORIES */
 
 $search = is_string($_GET['q'] ?? null) ? trim($_GET['q']) : '';
@@ -29,19 +39,41 @@ $status = $_GET['status'] ?? '';
 if (!in_array($status, ['published', 'draft'], true)) {
     $status = '';
 }
+$category_id = filter_input(INPUT_GET, 'category', FILTER_VALIDATE_INT, [
+    'options' => ['min_range' => 1, 'max_range' => 2147483647]
+]);
+if (!$category_id) {
+    $category_id = 0;
+}
 
-$stories_sql = "SELECT story_id, title, status, created_at
-                FROM story
-                WHERE user_id = ?
-                  AND LOCATE(?, title) > 0
-                  AND (? = '' OR status = ?)
-                ORDER BY created_at DESC";
+$search_like = '%' . $search . '%';
+
+$stories_sql = "SELECT s.story_id, s.title, s.status, s.created_at, c.category_name
+                FROM story s
+                LEFT JOIN category c ON s.category_id = c.category_id
+                WHERE s.user_id = ?
+                  AND (? = '' OR s.title LIKE ?)
+                  AND (? = '' OR s.status = ?)
+                  AND (? = 0 OR s.category_id = ?)
+                ORDER BY s.created_at DESC";
 
 $stories_stmt = mysqli_prepare($conn, $stories_sql);
-mysqli_stmt_bind_param($stories_stmt, "isss", $user_id, $search, $status, $status);
+mysqli_stmt_bind_param(
+    $stories_stmt,
+    "issssii",
+    $user_id,
+    $search,
+    $search_like,
+    $status,
+    $status,
+    $category_id,
+    $category_id
+);
 mysqli_stmt_execute($stories_stmt);
 
 $stories_result = mysqli_stmt_get_result($stories_stmt);
+
+$has_active_filters = ($search !== '' || $status !== '' || $category_id > 0);
 
 
 /* PUBLISHED STORIES */
@@ -93,6 +125,7 @@ $draft_stories = $draft_row["draft_stories"];
 
     <link rel="stylesheet" href="css/stylesheet.css">
     <link rel="stylesheet" href="css/dashboard.css">
+    <script src="js/search.js" defer></script>
 
 </head>
 
@@ -180,15 +213,25 @@ $draft_stories = $draft_row["draft_stories"];
 
 
 
-        <form method="get" class="story-filters" role="search">
-            <input type="search" name="q" aria-label="Search story titles" placeholder="Search story titles" value="<?= htmlspecialchars($search) ?>">
-            <select name="status" aria-label="Story status">
-                <option value="">All Stories</option>
+        <form method="get" action="creator-dashboard.php" class="story-filters" id="storyFiltersForm" role="search">
+            <input type="search" name="q" aria-label="Search story titles" placeholder="Search story titles..." value="<?= htmlspecialchars($search) ?>">
+            <select name="status" aria-label="Filter by status">
+                <option value="">All Statuses</option>
                 <option value="published" <?= $status === 'published' ? 'selected' : '' ?>>Published</option>
                 <option value="draft" <?= $status === 'draft' ? 'selected' : '' ?>>Drafts</option>
             </select>
-            <button class="add-story-btn">Search</button>
-            <a href="creator-dashboard.php">Reset</a>
+            <select name="category" aria-label="Filter by category">
+                <option value="">All Categories</option>
+                <?php foreach ($categories as $cat): ?>
+                    <option value="<?= (int)$cat['category_id'] ?>" <?= $category_id === (int)$cat['category_id'] ? 'selected' : '' ?>>
+                        <?= htmlspecialchars($cat['category_name']) ?>
+                    </option>
+                <?php endforeach; ?>
+            </select>
+            <div class="filter-actions">
+                <button type="submit" class="filter-submit-btn">Search</button>
+                <a href="creator-dashboard.php" class="reset-btn">Reset</a>
+            </div>
         </form>
 
         <!-- STORIES TABLE -->
@@ -203,6 +246,8 @@ $draft_stories = $draft_row["draft_stories"];
                     <tr>
 
                         <th>Title</th>
+
+                        <th>Category</th>
 
                         <th>Status</th>
 
@@ -240,6 +285,20 @@ $draft_stories = $draft_row["draft_stories"];
 
 
 
+                            <!-- STORY CATEGORY -->
+
+                            <td>
+
+                                <span class="category-tag">
+                                    <?php
+                                    echo htmlspecialchars($story["category_name"] ?? "Uncategorized");
+                                    ?>
+                                </span>
+
+                            </td>
+
+
+
                             <!-- STORY STATUS -->
 
                             <td>
@@ -258,7 +317,7 @@ $draft_stories = $draft_row["draft_stories"];
 
                             <!-- STORY DATE -->
 
-                            <td>
+                            <td class="story-date">
 
                                 <?php
                                 echo date(
@@ -275,21 +334,23 @@ $draft_stories = $draft_row["draft_stories"];
 
                             <td>
 
-                                <a
-                                    href="edit-story.php?id=<?php echo $story["story_id"]; ?>"
-                                    class="edit-btn"
-                                >
-                                    Edit
-                                </a>
+                                <div class="table-actions">
+                                    <a
+                                        href="edit-story.php?id=<?php echo (int)$story["story_id"]; ?>"
+                                        class="edit-btn"
+                                    >
+                                        Edit
+                                    </a>
 
 
-                                <a
-                                    href="#"
-                                    class="delete-btn"
-                                    onclick="openDeleteModal(<?php echo $story['story_id']; ?>); return false;"
-                                >
-                                    Delete
-                                </a>
+                                    <a
+                                        href="#"
+                                        class="delete-btn"
+                                        onclick="openDeleteModal(<?php echo (int)$story['story_id']; ?>); return false;"
+                                    >
+                                        Delete
+                                    </a>
+                                </div>
 
                             </td>
 
@@ -305,14 +366,14 @@ $draft_stories = $draft_row["draft_stories"];
 
                     <tr>
 
-                        <td colspan="4" class="empty-message">
+                        <td colspan="5" class="empty-message">
 
                             <?php if (!$total_stories): ?>
                                 No stories yet. Start by creating your first story.
-                            <?php elseif ($search !== ''): ?>
-                                No stories match your search. Try another title or reset the filters.
+                            <?php elseif ($has_active_filters): ?>
+                                No stories match your current search or filters. Try adjusting them or click Reset.
                             <?php else: ?>
-                                No stories have this status.
+                                No stories found.
                             <?php endif; ?>
 
                         </td>
@@ -385,21 +446,28 @@ $draft_stories = $draft_row["draft_stories"];
 
 
 <script>
+const deleteModal = document.getElementById("deleteModal");
 
 function openDeleteModal(storyId) {
-
-    document.getElementById("deleteModal").style.display = "flex";
-
+    deleteModal.style.display = "flex";
     document.getElementById("deleteStoryId").value = storyId;
 }
 
-
 function closeDeleteModal() {
-
-    document.getElementById("deleteModal").style.display = "none";
-
+    deleteModal.style.display = "none";
 }
 
+deleteModal.addEventListener("click", function (event) {
+    if (event.target === deleteModal) {
+        closeDeleteModal();
+    }
+});
+
+document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape" && deleteModal.style.display === "flex") {
+        closeDeleteModal();
+    }
+});
 </script>
 
 

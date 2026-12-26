@@ -8,7 +8,7 @@ if (isset($_SESSION['user_id'])) {
 $next = urlencode(destination(field('next')));
 $name = trim(field('name'));
 $email = trim(field('email'));
-$password = field('password');
+$input_password = field('password');
 
 function registration_error($message) {
     $_SESSION['error'] = $message;
@@ -21,15 +21,15 @@ if (!valid_name($name)) {
 if (!valid_email($email)) {
     registration_error('Enter a valid email address, up to 150 characters.');
 }
-if (!valid_new_password($password)) {
+if (!valid_new_password($input_password)) {
     registration_error('Use at least 8 characters and at most 72 bytes for your password.');
 }
-if ($password !== field('confirm_password')) {
+if ($input_password !== field('confirm_password')) {
     registration_error('Passwords do not match.');
 }
 
 require_once __DIR__ . '/../config/db.php';
-$hash = password_hash($password, PASSWORD_DEFAULT);
+$hash = password_hash($input_password, PASSWORD_DEFAULT);
 $stmt = mysqli_prepare($conn, 'INSERT INTO user (full_name, email, password) VALUES (?, ?, ?)');
 mysqli_stmt_bind_param($stmt, 'sss', $name, $email, $hash);
 try {

@@ -98,7 +98,7 @@ unset($_SESSION['profile_notice']);
         <section class="profile-card">
             <h2>Change Password</h2>
             <p>Use at least 8 characters and at most 72 bytes. Choose a different password from your current one.</p>
-            <form method="post">
+            <form method="post" id="password-form">
                 <?php csrf_input(); ?>
                 <input type="hidden" name="action" value="password">
                 <label>Current Password
@@ -109,10 +109,10 @@ unset($_SESSION['profile_notice']);
                         <input type="password" name="password" autocomplete="new-password" minlength="8" required>
                     </label>
                     <label>Confirm New Password
-                        <input type="password" name="confirm_password" autocomplete="new-password" required>
+                        <input type="password" name="confirm_password" autocomplete="new-password" minlength="8" required>
                     </label>
                 </div>
-                <div class="card-actions"><button class="add-story-btn">Update Password</button></div>
+                <div class="card-actions"><button type="submit" class="add-story-btn">Update Password</button></div>
             </form>
         </section>
     </main>

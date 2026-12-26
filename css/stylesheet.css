@@ -237,17 +237,26 @@ body {
 .account > div {
   position: absolute;
   right: 0;
-  top: 100%;
+  top: calc(100% + 6px);
   z-index: 20;
   background: white;
   border: 1px solid #eee4dc;
   border-radius: 10px;
-  padding: 14px;
+  padding: 14px 16px;
   white-space: nowrap;
+  box-shadow: 0 8px 24px rgba(45, 27, 15, 0.1);
 }
 .account form { margin-top: 10px; }
 .account button:hover, .account a:hover { color: #b86428; }
-.form-error { color: #a32d24; margin-bottom: 12px; }
+.form-error {
+  background-color: #fff1f0;
+  border: 1px solid #f3c6c2;
+  color: #a32d24;
+  padding: 12px 14px;
+  border-radius: 8px;
+  font-size: 14px;
+  margin-bottom: 18px;
+}
 a[aria-disabled] { cursor: default; }
 @media (max-width: 440px) {
   .navbar { flex-wrap: wrap; gap: 8px; padding: 10px; }

@@ -7,10 +7,10 @@ if (isset($_SESSION['user_id'])) {
 }
 $next = destination(field('next'));
 $email = trim(field('email'));
-$password = field('password');
+$input_password = field('password');
 $_SESSION['error'] = 'Invalid email or password.';
 
-if (strlen($email) <= 150 && filter_var($email, FILTER_VALIDATE_EMAIL) && $password !== '') {
+if (strlen($email) <= 150 && filter_var($email, FILTER_VALIDATE_EMAIL) && $input_password !== '') {
     if (!login_attempt($email)) {
         $_SESSION['error'] = 'Too many attempts. Please try again in 15 minutes.';
     } else {
@@ -20,7 +20,7 @@ if (strlen($email) <= 150 && filter_var($email, FILTER_VALIDATE_EMAIL) && $passw
         mysqli_stmt_execute($stmt);
         $user = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
 
-        if ($user && password_verify($password, $user['password'])) {
+        if ($user && password_verify($input_password, $user['password'])) {
             login_attempt($email, true);
             renew_session();
             $_SESSION = [

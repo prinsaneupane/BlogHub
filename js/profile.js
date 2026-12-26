@@ -38,11 +38,28 @@ document.querySelectorAll('input[type=password]').forEach(input => {
   const toggle = document.createElement('button');
   toggle.type = 'button';
   toggle.textContent = 'Show';
+  toggle.setAttribute('aria-label', 'Show password');
   input.replaceWith(wrapper);
   wrapper.append(input, toggle);
   toggle.addEventListener('click', () => {
     const show = input.type === 'password';
     input.type = show ? 'text' : 'password';
     toggle.textContent = show ? 'Hide' : 'Show';
+    toggle.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
   });
 });
+
+const passwordForm = document.getElementById('password-form');
+if (passwordForm) {
+  const newPassword = passwordForm.querySelector('[name="password"]');
+  const confirmPassword = passwordForm.querySelector('[name="confirm_password"]');
+  const validatePasswordForm = () => {
+    const value = newPassword.value;
+    const valid = value.trim() !== ''
+      && [...value].length >= 8
+      && new TextEncoder().encode(value).length <= 72;
+    newPassword.setCustomValidity(valid ? '' : 'Use at least 8 characters and at most 72 bytes.');
+    confirmPassword.setCustomValidity(confirmPassword.value === value ? '' : 'Passwords do not match.');
+  };
+  passwordForm.addEventListener('input', validatePasswordForm);
+}
