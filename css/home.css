@@ -1,7 +1,6 @@
 /* Homepage hero */
 .hero {
-    width: min(1152px, 92%);
-    margin: 40px auto 24px;
+    margin-block: 40px 24px;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 18px;
@@ -44,7 +43,7 @@
     display: block;
     color: #c9783a;
     font-weight: normal;
-    font-style: italic;
+    font-style: normal;
 }
 
 .hero-content > p {
@@ -248,7 +247,6 @@
 @media (max-width: 959px) {
     .hero {
         grid-template-columns: minmax(0, 1fr);
-        max-width: 660px;
         margin-top: 24px;
     }
 
@@ -295,7 +293,7 @@
 
 .categories {
     background: #f8f5f1;
-    padding: 32px 4.4% 58px;
+    padding-block: 32px 58px;
 }
 
 .category-label {
@@ -332,11 +330,11 @@
 }
 
 .category-arrows button:first-child {
-    left: -16px;
+    left: max(-16px, -4vw);
 }
 
 .category-arrows button:last-child {
-    right: -16px;
+    right: max(-16px, -4vw);
 }
 
 .category-arrows svg {
@@ -402,16 +400,12 @@
 
 @media (max-width: 639px) {
     .categories {
-        padding: 30px 20px 45px;
+        padding-block: 30px 45px;
         text-align: center;
     }
 
     .category-icon {
         margin-inline: auto;
-    }
-
-    .category-slider {
-        margin-inline: 6px;
     }
 
     .categories h2 {
@@ -453,7 +447,7 @@
 /* CTA */
 
 .story-cta {
-    margin: 72px 8px;
+    margin-block: 72px;
     background-color: #1f140d;
     border-radius: 24px;
     padding: 50px 80px;
@@ -520,7 +514,7 @@
 }
 
 /* Responsive */
-@media (max-width: 768px) {
+@media (max-width: 959px) {
     .story-cta {
         padding: 45px 30px;
     }

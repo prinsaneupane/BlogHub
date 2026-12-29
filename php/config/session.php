@@ -95,25 +95,25 @@ function check_post($retryForm = null) {
     }
 }
 
-function account_initial() {
-    return htmlspecialchars(mb_strtoupper(mb_substr($_SESSION['full_name'], 0, 1)));
+function account_initial($account = null) {
+    return htmlspecialchars(mb_strtoupper(mb_substr(($account ?? $_SESSION)['full_name'], 0, 1)));
 }
 
 // Only use locally generated photo paths belonging to this account.
-function account_photo() {
-    $path = $_SESSION['profile_image'] ?? '';
-    $pattern = '~^images/profiles/' . (int)$_SESSION['user_id'] . '-[a-f0-9]{32}\.(jpg|png)$~D';
+function account_photo($account = null) {
+    $path = ($account ?? $_SESSION)['profile_image'] ?? '';
+    $pattern = '~^images/profiles/' . (int)($account ?? $_SESSION)['user_id'] . '-[a-f0-9]{32}\.(jpg|png)$~D';
     if (preg_match($pattern, $path) && is_file(__DIR__ . '/../../' . $path)) {
         return $path;
     }
     return '';
 }
 
-function avatar() {
-    $photo = account_photo();
+function avatar($account = null) {
+    $photo = account_photo($account);
     if ($photo) {
         echo '<img class="account-photo" src="' . htmlspecialchars($photo) . '" alt="">';
     } else {
-        echo account_initial();
+        echo account_initial($account);
     }
 }

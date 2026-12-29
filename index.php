@@ -10,27 +10,27 @@ $next = 'index.php';
         <title>BlogHub</title>
         <script src="https://cdn.tailwindcss.com"></script>
 
-        <link rel="stylesheet" href="./css/stylesheet.css" />
+        <link rel="stylesheet" href="./css/stylesheet.css?v=<?= filemtime(__DIR__ . '/css/stylesheet.css') ?>" />
         <link rel="stylesheet" href="./css/home.css?v=<?= filemtime(__DIR__ . '/css/home.css') ?>" />
+        <link rel="stylesheet" href="css/blogs.css">
     </head>
     <body>
         <?php require __DIR__ . '/php/navbar.php'; ?>
 
         <?php require __DIR__ . '/php/story/featured.php'; ?>
-        <section class="hero" aria-label="Welcome to BlogHub">
+        <section class="hero site-width" aria-label="Welcome to BlogHub">
             <div class="hero-content">
                 <span class="hero-label">A PLACE FOR YOUR BLOG</span>
                 <h1>Share Blogs That <span>Move the World</span></h1>
                 <p>A home for personal experiences, life lessons, and moments that deserve to be remembered and shared.</p>
                 <div class="hero-actions">
                     <a href="add-story.php" class="hero-btn hero-btn-primary">Start Writing</a>
-                    <a href="explore.html" class="hero-btn hero-btn-light">Explore Blogs</a>
+                    <a href="explore.php" class="hero-btn hero-btn-light">Explore Blogs</a>
                 </div>
             </div>
 
             <div class="hero-side">
                 <?php if ($featured): ?>
-                    <!-- The future public reader must look up this ID with status = 'published'. -->
                     <a class="hero-feature" href="blog.php?id=<?= (int) $featured['story_id'] ?>">
                         <img src="<?= htmlspecialchars($coverPath) ?>" alt="">
                         <div class="feature-copy">
@@ -54,7 +54,7 @@ $next = 'index.php';
                     </div>
                 <?php endif; ?>
 
-                <a class="hero-discover" href="explore.html">
+                <a class="hero-discover" href="explore.php">
                     <div>
                         <span class="hero-label">DISCOVER SOMETHING NEW</span>
                         <h2>Your next favourite read.</h2>
@@ -83,7 +83,7 @@ $next = 'index.php';
             'motivation' => 'M14 2L4 14h7l-1 8 10-12h-7z',
         ];
         ?>
-        <section id="categories" class="categories mb-12" aria-labelledby="category-title">
+        <section id="categories" class="categories site-width mb-12" aria-labelledby="category-title">
             <p class="category-label">BROWSE BY TOPIC</p>
             <h2 id="category-title">Blog Categories</h2>
             <div class="category-slider">
@@ -105,7 +105,7 @@ $next = 'index.php';
                         $count = (int) $category['blog_count'];
                         $path = $icons[strtolower(trim($name))] ?? 'M3 4h7l2 3h9v13H3z';
                     ?>
-                        <a class="category-card" href="explore.html?category=<?= (int) $category['category_id'] ?>">
+                        <a class="category-card" href="explore.php?category=<?= (int) $category['category_id'] ?>">
                             <span class="category-icon">
                                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                                      stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -121,8 +121,28 @@ $next = 'index.php';
         </section>
         <script src="./js/categories.js?v=<?= filemtime(__DIR__ . '/js/categories.js') ?>"></script>
 
+        <section class="site-width latest-blogs" aria-labelledby="latest-heading">
+            <p class="journal-label">FRESH PERSPECTIVES</p>
+            <div class="latest-heading">
+                <h2 id="latest-heading">Latest Blogs</h2>
+                <a href="explore.php">View All →</a>
+            </div>
+            <?php if ($latest): ?>
+                <div class="blog-grid">
+                    <?php
+                    $isFeatured = false;
+                    foreach ($latest as $blog) {
+                        require __DIR__ . '/php/story/card.php';
+                    }
+                    ?>
+                </div>
+            <?php else: ?>
+                <p class="blog-empty">No blogs have been published yet.</p>
+            <?php endif; ?>
+        </section>
+
         <!-- CTA -->
-        <section class="story-cta mx-16">
+        <section class="story-cta site-width">
             <div class="story-cta-content">
                 <!-- Left side -->
                 <div class="story-cta-text">
@@ -137,49 +157,11 @@ $next = 'index.php';
                 <!-- Right side -->
                 <div class="story-cta-buttons">
                     <a href="add-story.php" class="start-btn"> Start Writing Today </a>
-                    <a aria-disabled="true" title="Coming soon" class="read-btn"> Read Blogs First </a>
+                    <a href="explore.php" class="read-btn"> Read Blogs First </a>
                 </div>
             </div>
         </section>
 
-        <!-- Footer -->
-        <footer class="footer">
-            <div class="footer-main">
-                <div class="footer-brand">
-                    <div class="footer-logo">
-                        <span class="logo-box">B</span>
-                        <span>BlogHub</span>
-                    </div>
-
-                    <p>
-                        A platform where everyday people share personal experiences, life
-                        lessons, and blogs that matter.
-                    </p>
-                </div>
-
-                <div class="footer-links">
-                    <h4>EXPLORE</h4>
-                    <a aria-disabled="true" title="Coming soon">Featured Blogs</a>
-                    <a href="#categories">Categories</a>
-                </div>
-
-                <div class="footer-links">
-                    <h4>QUICK LINKS</h4>
-                    <?php if (isset($_SESSION['user_id'])): ?>
-                        <a href="creator-dashboard.php">Creator Dashboard</a>
-                        <a href="add-story.php">Write a Blog</a>
-                    <?php else: ?>
-                        <a href="login.php">Login</a>
-                        <a href="register.php">Register</a>
-                    <?php endif; ?>
-                </div>
-            </div>
-
-            <div class="footer-bottom">
-                <p>© 2026 BlogHub</p>
-                <p>Built with PHP & MySQL</p>
-                <p>BCA 4th Semester Project</p>
-            </div>
-        </footer>
+        <?php require __DIR__ . '/php/footer.php'; ?>
     </body>
 </html>

@@ -1,18 +1,22 @@
+<?php $currentPage = basename($_SERVER['SCRIPT_NAME']); ?>
 <header class="site-header">
-    <nav class="navbar flex items-center justify-between px-6 md:px-12 lg:px-16">
-        <a href="index.php" class="logo flex items-center gap-3">
-            <span class="logo-box"> B </span>
-            <span class="logo-text"> BlogHub </span>
+    <nav class="navbar site-width">
+        <a href="index.php" class="logo">
+            <img src="images/logo.png" alt="BlogHub" width="2048" height="682">
         </a>
-        <div class="nav-links hidden md:flex items-center gap-10">
-            <a href="index.php" class="active"> Home </a>
-            <a aria-disabled="true" title="Coming soon"> Explore </a>
+        <div class="nav-links hidden md:flex items-center gap-8">
+            <a href="index.php" <?= $currentPage === 'index.php' ? 'class="active" aria-current="page"' : '' ?>> Home </a>
+            <a href="explore.php" <?= $currentPage === 'explore.php' ? 'class="active" aria-current="page"' : '' ?>>
+                Explore </a>
         </div>
         <div class="nav-actions flex items-center gap-3">
             <?php if (isset($_SESSION['user_id'])): ?>
+
                 <a href="add-story.php" class="register-btn">Write a Blog</a>
                 <details class="account">
-                    <summary class="logo-box" aria-label="Account" title="<?= htmlspecialchars($_SESSION['full_name']) ?>"><?php avatar(); ?></summary>
+                    <summary class="logo-box" aria-label="Account" title="<?= htmlspecialchars($_SESSION['full_name']) ?>">
+                        <?php avatar(); ?>
+                    </summary>
                     <div>
                         <a href="creator-dashboard.php">Creator Dashboard</a>
                         <a href="profile.php">My Profile</a>
