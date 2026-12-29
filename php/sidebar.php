@@ -32,7 +32,7 @@ if ($current === 'edit-story.php') {
             <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 11L12 3l10 8M5 9v12h5v-7h4v7h5V9"/></svg>
             Home
         </a>
-        <a aria-disabled="true" title="Coming soon">
+        <a href="explore.php">
             <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M16 8l-2 6-6 2 2-6z"/></svg>
             Explore Blogs
         </a>
