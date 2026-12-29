@@ -7,7 +7,10 @@ function clean_story_html($html) {
     $config = HTMLPurifier_Config::createDefault();
     $config->set('Cache.DefinitionImpl', null);
     $config->set('HTML.TidyLevel', 'none');
-    $config->set('HTML.Allowed', 'p[class],h2[class],h3[class],strong,em,u,s,ol,ul,li[class],blockquote[class],br,a[href]');
+    $config->set(
+        'HTML.Allowed',
+        'p[class],h2[class],h3[class],strong,em,u,s,ol,ul,li[class],blockquote[class],br,a[href]'
+    );
     $classes = ['ql-align-center', 'ql-align-right', 'ql-align-justify'];
     for ($i = 1; $i <= 8; $i++) {
         $classes[] = 'ql-indent-' . $i;
@@ -22,10 +25,16 @@ function clean_story_html($html) {
         return $clean;
     }
     $doc = new DOMDocument();
-    $doc->loadHTML('<meta charset="utf-8"><body>' . $clean . '</body>', LIBXML_NONET | LIBXML_NOERROR | LIBXML_NOWARNING);
+    $doc->loadHTML(
+        '<meta charset="utf-8"><body>' . $clean . '</body>',
+        LIBXML_NONET | LIBXML_NOERROR | LIBXML_NOWARNING
+    );
     foreach ($doc->getElementsByTagName('a') as $link) {
         $url = $link->getAttribute('href');
-        if (!filter_var($url, FILTER_VALIDATE_URL) || !in_array(strtolower(parse_url($url, PHP_URL_SCHEME) ?? ''), ['http', 'https'], true)) {
+        if (
+            !filter_var($url, FILTER_VALIDATE_URL)
+            || !in_array(strtolower(parse_url($url, PHP_URL_SCHEME) ?? ''), ['http', 'https'], true)
+        ) {
             $link->removeAttribute('href');
             continue;
         }

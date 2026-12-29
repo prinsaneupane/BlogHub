@@ -1,0 +1,75 @@
+.password-field {
+    position: relative;
+    display: block;
+}
+
+.profile-card .password-field {
+    margin-top: 9px;
+}
+
+.password-field input[type],
+.profile-card .password-field input[type] {
+    margin-top: 0;
+    padding-right: 48px;
+}
+
+.password-field button {
+    position: absolute;
+    right: 3px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: none;
+    border-radius: 7px;
+    color: #75655a;
+    background: transparent;
+    cursor: pointer;
+}
+
+.password-field button:hover,
+.password-field button:focus-visible {
+    color: #924819;
+    background: #f8f5f1;
+}
+
+.password-field input[type='password'] + button .eye-slash {
+    display: none;
+}
+
+.form-group select {
+    max-width: 100%;
+    background: white;
+    cursor: pointer;
+}
+
+#answer-help {
+    display: block;
+    margin-top: 8px;
+    color: #6c5a4f;
+    line-height: 1.5;
+}
+
+.recovery-page {
+    min-height: 100vh;
+}
+
+.recovery-page .login-label {
+    text-decoration: none;
+}
+
+.register-text button {
+    border: none;
+    color: #924819;
+    background: transparent;
+    cursor: pointer;
+    font: inherit;
+}
+
+.login-container,
+.register-container {
+    min-width: 0;
+}

@@ -52,7 +52,10 @@ if ($action === 'upload' || $action === 'remove') {
 
     // Only replace the same photo we loaded, even if another tab saves first.
     try {
-        $stmt = mysqli_prepare($conn, 'UPDATE user SET profile_image = ? WHERE user_id = ? AND profile_image <=> ?');
+        $stmt = mysqli_prepare(
+            $conn,
+            'UPDATE user SET profile_image = ? WHERE user_id = ? AND profile_image <=> ?'
+        );
         mysqli_stmt_bind_param($stmt, 'sis', $new, $user_id, $old);
         mysqli_stmt_execute($stmt);
     } catch (mysqli_sql_exception $error) {
@@ -66,6 +69,35 @@ if ($action === 'upload' || $action === 'remove') {
     $_SESSION['profile_image'] = $new;
     delete_photo($old, $user_id);
     profile_message($new ? 'Profile photo saved.' : 'Profile photo removed.', true);
+}
+
+if ($action === 'security') {
+    require_once __DIR__ . '/auth/questions.php';
+    require_once __DIR__ . '/auth/attempts.php';
+    if (!login_attempt($user['email'], false, 'security')) {
+        profile_message('Too many attempts. Please try again in 15 minutes.');
+    }
+    if ($current === '' || !password_verify($current, $user['password'])) {
+        profile_message('The current password is incorrect.');
+    }
+    $question = field('question');
+    $answer = normalized_answer(field('answer'));
+    if (!in_array($question, SECURITY_QUESTIONS, true) || $answer === '') {
+        profile_message('Choose a security question and provide an answer of up to 72 bytes.');
+    }
+    $conn->execute_query(
+        'UPDATE user SET security_question = ?, security_answer_hash = ?, auth_version = auth_version + 1
+         WHERE user_id = ? AND auth_version = ?',
+        [$question, password_hash($answer, PASSWORD_DEFAULT), $user_id, $_SESSION['auth_version'] ?? 0]
+    );
+    if ($conn->affected_rows !== 1) {
+        profile_message('Your account changed. Please sign in again.');
+    }
+    login_attempt($user['email'], true, 'security');
+    $_SESSION['auth_version'] = ($_SESSION['auth_version'] ?? 0) + 1;
+    renew_session();
+    $_SESSION['csrf'] = bin2hex(random_bytes(32));
+    profile_message('Security question saved.', true);
 }
 
 if ($action === 'password') {
@@ -83,7 +115,7 @@ if ($action === 'password') {
         profile_message('Choose a different password from your current one.');
     }
     $hash = password_hash($password, PASSWORD_DEFAULT);
-    $stmt = mysqli_prepare($conn, 'UPDATE user SET password = ? WHERE user_id = ? AND password = ?');
+    $stmt = mysqli_prepare($conn, 'UPDATE user SET password = ?, auth_version = auth_version + 1 WHERE user_id = ? AND BINARY password = ?');
     mysqli_stmt_bind_param($stmt, 'sis', $hash, $user_id, $user['password']);
     try {
         mysqli_stmt_execute($stmt);
@@ -93,6 +125,7 @@ if ($action === 'password') {
     if (mysqli_stmt_affected_rows($stmt) !== 1) {
         profile_message('Your password changed. Please try again.');
     }
+    $_SESSION['auth_version'] = ($_SESSION['auth_version'] ?? 0) + 1;
     renew_session();
     $_SESSION['csrf'] = bin2hex(random_bytes(32));
     profile_message('Password updated. You are still signed in.', true);

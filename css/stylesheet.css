@@ -1,266 +1,291 @@
 /* Global */
 * {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
 }
 
 body {
-  font-family: Arial, sans-serif;
-  background-color: #f8f5f1;
-  color: #2a211b;
+    font-family: Arial, sans-serif;
+    background-color: #f8f5f1;
+    color: #2a211b;
 }
 
 /* Navbar */
 
 .site-header {
-  background-color: #ffffff;
-  border-top: 10px solid #21150e;
+    background-color: #ffffff;
+    border-top: 10px solid #21150e;
 }
 
 .navbar {
-  min-height: 88px;
-  border-bottom: 1px solid #eee4dc;
+    min-height: 88px;
+    border-bottom: 1px solid #eee4dc;
 }
 
 /* Logo */
 
 .logo {
-  text-decoration: none;
-  color: #251c17;
+    text-decoration: none;
+    color: #251c17;
 }
 
 .logo-box {
-  width: 40px;
-  height: 40px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background-color: #c9783a;
-  color: #ffffff;
-  border-radius: 10px;
-  font-family: Georgia, serif;
-  font-size: 20px;
-  font-weight: bold;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #c9783a;
+    color: #ffffff;
+    border-radius: 10px;
+    font-family: Georgia, serif;
+    font-size: 20px;
+    font-weight: bold;
 }
 
 .logo-text {
-  font-family: Georgia, serif;
-  font-size: 27px;
-  font-weight: bold;
+    font-family: Georgia, serif;
+    font-size: 27px;
+    font-weight: bold;
 }
 
 /* Navigation Links */
 
 .nav-links a {
-  color: #4e4239;
-  text-decoration: none;
-  font-size: 17px;
-  padding: 28px 0 12px;
+    color: #4e4239;
+    text-decoration: none;
+    font-size: 17px;
+    padding: 28px 0 12px;
 }
 
 .nav-links a:hover {
-  color: #c9783a;
+    color: #c9783a;
 }
 
 .nav-links a.active {
-  color: #c9783a;
-  border-bottom: 2px solid #c9783a;
+    color: #c9783a;
+    border-bottom: 2px solid #c9783a;
 }
 
 /* Login / Register */
 
 .login-btn,
 .register-btn {
-  padding: 11px 19px;
-  border-radius: 10px;
-  text-decoration: none;
-  font-size: 15px;
-  font-weight: 600;
+    padding: 11px 19px;
+    border-radius: 10px;
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 600;
 }
 
 .login-btn {
-  color: #56483f;
-  background-color: #ffffff;
-  border: 1px solid #e3d6cc;
+    color: #56483f;
+    background-color: #ffffff;
+    border: 1px solid #e3d6cc;
 }
 
 .login-btn:hover {
-  background-color: #f7f1ec;
+    background-color: #f7f1ec;
 }
 
 .register-btn {
-  color: #ffffff;
-  background-color: #c9783a;
+    color: #ffffff;
+    background-color: #c9783a;
 }
 
 .register-btn:hover {
-  background-color: #b76830;
+    background-color: #b76830;
 }
 
 /* Hero Section */
 
 .page-content {
-  min-height: 500px;
+    min-height: 500px;
 }
 
 /* Footer */
 
 .footer {
-  background-color: #1f140d;
-  color: #cbb9aa;
-  padding: 55px 60px 25px;
+    background-color: #1f140d;
+    color: #cbb9aa;
+    padding: 55px 60px 25px;
 }
 
 /* Main layout */
 
 .footer-main {
-  display: grid;
-  grid-template-columns: 2fr 1fr 1fr;
-  gap: 80px;
-  max-width: 1200px;
-  margin: 0 auto;
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 80px;
+    max-width: 1200px;
+    margin: 0 auto;
 }
 
 /* Brand */
 
 .footer-brand {
-  max-width: 430px;
+    max-width: 430px;
 }
 
 .footer-logo {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 18px;
-  color: #ffffff;
-  font-family: Georgia, serif;
-  font-size: 28px;
-  font-weight: bold;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+    color: #ffffff;
+    font-family: Georgia, serif;
+    font-size: 28px;
+    font-weight: bold;
 }
 
 .footer-brand p {
-  color: #cbb9aa;
-  font-size: 16px;
-  line-height: 1.8;
+    color: #cbb9aa;
+    font-size: 16px;
+    line-height: 1.8;
 }
 
 /* Footer links */
 
 .footer-links {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
 }
 
 .footer-links h4 {
-  margin-bottom: 5px;
-  color: #9d8979;
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 2px;
+    margin-bottom: 5px;
+    color: #9d8979;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 2px;
 }
 
 .footer-links a {
-  color: #cbb9aa;
-  text-decoration: none;
-  font-size: 16px;
-  transition: 0.2s;
+    color: #cbb9aa;
+    text-decoration: none;
+    font-size: 16px;
+    transition: 0.2s;
 }
 
 .footer-links a:hover {
-  color: #c9783a;
+    color: #c9783a;
 }
 
 /* Bottom section */
 
 .footer-bottom {
-  max-width: 1200px;
-  margin: 45px auto 0;
-  padding-top: 22px;
-  border-top: 1px solid #443228;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  color: #75655a;
-  font-size: 14px;
-}
-
-/* Responsive */
-
-@media (max-width: 768px) {
-  .footer {
-    padding: 45px 25px 25px;
-  }
-
-  .footer-main {
-    grid-template-columns: 1fr;
-    gap: 35px;
-  }
-
-  .footer-bottom {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 8px;
-  }
-}
-/* Responsive */
-
-@media (max-width: 768px) {
-  .navbar {
-    min-height: 75px;
-  }
-
-  .logo-text {
-    font-size: 22px;
-  }
-
-  .logo-box {
-    width: 36px;
-    height: 36px;
-  }
-
-  .login-btn,
-  .register-btn {
-    padding: 9px 13px;
+    max-width: 1200px;
+    margin: 45px auto 0;
+    padding-top: 22px;
+    border-top: 1px solid #443228;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: #75655a;
     font-size: 14px;
-  }
-
-  .footer {
-    padding: 50px 25px 25px;
-  }
 }
 
-.account { position: relative; }
-.account summary { cursor: pointer; list-style: none; border-radius: 50%; }
+/* Responsive */
+
+@media (max-width: 768px) {
+    .footer {
+        padding: 45px 25px 25px;
+    }
+
+    .footer-main {
+        grid-template-columns: 1fr;
+        gap: 35px;
+    }
+
+    .footer-bottom {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+    }
+}
+/* Responsive */
+
+@media (max-width: 768px) {
+    .navbar {
+        min-height: 75px;
+    }
+
+    .logo-text {
+        font-size: 22px;
+    }
+
+    .logo-box {
+        width: 36px;
+        height: 36px;
+    }
+
+    .login-btn,
+    .register-btn {
+        padding: 9px 13px;
+        font-size: 14px;
+    }
+
+    .footer {
+        padding: 50px 25px 25px;
+    }
+}
+
+.account {
+    position: relative;
+}
+.account summary {
+    cursor: pointer;
+    list-style: none;
+    border-radius: 50%;
+}
 .account > div {
-  position: absolute;
-  right: 0;
-  top: calc(100% + 6px);
-  z-index: 20;
-  background: white;
-  border: 1px solid #eee4dc;
-  border-radius: 10px;
-  padding: 14px 16px;
-  white-space: nowrap;
-  box-shadow: 0 8px 24px rgba(45, 27, 15, 0.1);
+    position: absolute;
+    right: 0;
+    top: calc(100% + 6px);
+    z-index: 20;
+    background: white;
+    border: 1px solid #eee4dc;
+    border-radius: 10px;
+    padding: 14px 16px;
+    white-space: nowrap;
+    box-shadow: 0 8px 24px rgba(45, 27, 15, 0.1);
 }
-.account form { margin-top: 10px; }
-.account button:hover, .account a:hover { color: #b86428; }
+.account form {
+    margin-top: 10px;
+}
+.account button:hover,
+.account a:hover {
+    color: #b86428;
+}
 .form-error {
-  background-color: #fff1f0;
-  border: 1px solid #f3c6c2;
-  color: #a32d24;
-  padding: 12px 14px;
-  border-radius: 8px;
-  font-size: 14px;
-  margin-bottom: 18px;
+    background-color: #fff1f0;
+    border: 1px solid #f3c6c2;
+    color: #a32d24;
+    padding: 12px 14px;
+    border-radius: 8px;
+    font-size: 14px;
+    margin-bottom: 18px;
 }
-a[aria-disabled] { cursor: default; }
+a[aria-disabled] {
+    cursor: default;
+}
 @media (max-width: 440px) {
-  .navbar { flex-wrap: wrap; gap: 8px; padding: 10px; }
+    .navbar {
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 10px;
+    }
 }
 
-.account-photo { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
-.account > div > a { display: block; margin-bottom: 10px; }
+.account-photo {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+}
+.account > div > a {
+    display: block;
+    margin-bottom: 10px;
+}

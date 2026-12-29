@@ -28,10 +28,22 @@ if ($input_password !== field('confirm_password')) {
     registration_error('Passwords do not match.');
 }
 
+require_once __DIR__ . '/questions.php';
+$question = field('question');
+$answer = normalized_answer(field('answer'));
+if (!in_array($question, SECURITY_QUESTIONS, true) || $answer === '') {
+    registration_error('Choose a security question and provide an answer of up to 72 bytes.');
+}
+
 require_once __DIR__ . '/../config/db.php';
+$answer_hash = password_hash($answer, PASSWORD_DEFAULT);
 $hash = password_hash($input_password, PASSWORD_DEFAULT);
-$stmt = mysqli_prepare($conn, 'INSERT INTO user (full_name, email, password) VALUES (?, ?, ?)');
-mysqli_stmt_bind_param($stmt, 'sss', $name, $email, $hash);
+$stmt = mysqli_prepare(
+    $conn,
+    'INSERT INTO user (full_name, email, password, security_question, security_answer_hash)
+     VALUES (?, ?, ?, ?, ?)'
+);
+mysqli_stmt_bind_param($stmt, 'sssss', $name, $email, $hash, $question, $answer_hash);
 try {
     mysqli_stmt_execute($stmt);
 } catch (mysqli_sql_exception $error) {

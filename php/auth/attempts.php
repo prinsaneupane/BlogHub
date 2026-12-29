@@ -1,6 +1,6 @@
 <?php
 // Share counters across sessions and browsers. Keep the file outside the website.
-function login_attempt($email, $success = false) {
+function attempt_directory() {
     $owner = function_exists('posix_geteuid') ? posix_geteuid() : '';
     $dir = sys_get_temp_dir() . '/bloghub-' . hash('sha256', __DIR__ . ':' . $owner);
     if (!is_dir($dir) && !@mkdir($dir, 0700) && !is_dir($dir)) {
@@ -10,7 +10,11 @@ function login_attempt($email, $success = false) {
         ((fileperms($dir) & 0077) || fileowner($dir) !== posix_geteuid()))) {
         throw new RuntimeException();
     }
-    $file = fopen($dir . '/attempts.json', 'c+');
+    return $dir;
+}
+
+function login_attempt($email, $success = false, $scope = 'login') {
+    $file = fopen(attempt_directory() . '/attempts.json', 'c+');
     if (!$file || !flock($file, LOCK_EX)) {
         throw new RuntimeException();
     }
@@ -24,11 +28,13 @@ function login_attempt($email, $success = false) {
     }
 
     // Allow five attempts per address and email, or thirty per IP in 15 minutes.
-    $ip = hash('sha256', $_SERVER['REMOTE_ADDR']);
+    // Keep recovery limits independent of normal login attempts.
+    $prefix = in_array($scope, ['login', 'reset'], true) ? '' : $scope . ':';
+    $ip = hash('sha256', $prefix . $_SERVER['REMOTE_ADDR']);
     $account = hash('sha256', $ip . strtolower($email));
     if ($success) {
         unset($attempts[$account]);
-        if (isset($attempts[$ip])) {
+        if ($scope !== 'reset' && isset($attempts[$ip])) {
             $attempts[$ip]['count']--;
         }
     } else {

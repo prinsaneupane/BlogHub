@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . "/cover.php";
 require_once __DIR__ . '/content.php';
 $story ??= ['title' => '', 'content' => '', 'category_id' => ''];
 $formError = '';

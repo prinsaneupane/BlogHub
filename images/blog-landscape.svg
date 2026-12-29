@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 680">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#ba7253"/><stop offset=".52" stop-color="#ffd199"/><stop offset="1" stop-color="#ffe2b4"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop stop-color="#fff6c3"/><stop offset="1" stop-color="#ffb169" stop-opacity="0"/>
+    </radialGradient>
+    <path id="fir" d="M0 0l-8 28 4-3-11 22 8-4-14 25 10-5-17 30 24-7v18h8V86l24 7-17-30 10 5L7 43l8 4L4 25l4 3z"/>
+    <g id="ridge">
+      <use href="#fir" transform="translate(0 20) scale(.75)"/><use href="#fir" x="25"/>
+      <use href="#fir" transform="translate(50 40) scale(.65)"/><use href="#fir" transform="translate(73 14) scale(.9)"/>
+      <use href="#fir" transform="translate(99 24) scale(.8)"/>
+    </g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h1000v680H0z"/>
+  <circle cx="690" cy="207" r="330" fill="url(#glow)"/>
+  <circle cx="690" cy="207" r="77" fill="#fff4cc"/>
+  <path fill="#e5a36e" d="M0 350L200 178 350 275 490 217 650 304 801 231 825 241 1000 161V680H0"/>
+  <path fill="#c78057" d="M0 192L108 224 203 265 240 254 329 307 417 320 545 375 802 281 898 250 1000 247V680H0"/>
+  <path fill="#a05c44" d="M0 278Q139 277 292 368T615 417L1000 340V680H0"/>
+  <path fill="#834934" d="M1000 252Q910 271 859 313T680 373Q620 375 376 496L0 475V680H1000"/>
+  <g fill="#583729">
+    <path d="M1000 338L486 536 0 363V680H1000"/>
+    <use href="#ridge" transform="translate(0 260) rotate(18) scale(1.5)"/>
+    <use href="#ridge" transform="translate(144 353) rotate(18)"/>
+    <use href="#ridge" transform="translate(240 390) rotate(18)"/>
+    <use href="#ridge" transform="translate(665 415) rotate(-22) scale(.7)"/>
+    <use href="#ridge" transform="translate(729 369) rotate(-22)"/>
+    <use href="#ridge" transform="translate(820 299) rotate(-20) scale(1.6)"/>
+  </g>
+  <g fill="#32251f">
+    <use href="#ridge" transform="translate(823 384) scale(2.6)"/>
+    <use href="#fir" transform="translate(988 210) scale(4.7)"/>
+    <path d="M0 474L510 639 1000 498V680H0"/>
+  </g>
+  <path fill="none" stroke="#784737" stroke-width="4" stroke-linecap="round" d="M421 148q14-3 23 8 4-12 19-15m-81-19q9-2 15 5 4-9 13-10m76 56q9-2 15 5 4-9 13-10"/>
+</svg>

@@ -27,6 +27,18 @@ if (isset($_SESSION['user_id']) && time() - ($_SESSION['last_active'] ?? 0) >= 1
     $_SESSION = [];
     renew_session();
 }
+// Password resets revoke older sessions on their next request.
+if (isset($_SESSION['user_id'])) {
+    require_once __DIR__ . '/db.php';
+    $version = $conn->execute_query(
+        'SELECT auth_version FROM user WHERE user_id = ?',
+        [$_SESSION['user_id']]
+    )->fetch_row();
+    if (!$version || (int)$version[0] !== ($_SESSION['auth_version'] ?? 0)) {
+        $_SESSION = [];
+        renew_session();
+    }
+}
 $_SESSION['last_active'] = time();
 $_SESSION['csrf'] ??= bin2hex(random_bytes(32));
 
