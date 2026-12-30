@@ -23,7 +23,7 @@ if ($search !== '') {
     $params[] = $search;
 }
 $total = (int) $conn->execute_query('SELECT COUNT(*)' . $where, $params)->fetch_row()[0];
-$perPage = 9;
+$perPage = 7;
 $pages = max(1, (int) ceil($total / $perPage));
 $page = min($pages, max(1, (int) filter_input(INPUT_GET, 'page', FILTER_VALIDATE_INT)));
 $blogs = $conn->execute_query(
@@ -94,7 +94,7 @@ function explore_url($search, $category, $page = 1)
                 <p class="blog-empty"><?= $filtered ? 'No blogs match these filters. Try a different title, author or category.' : 'No blogs have been published yet.' ?></p>
             <?php endif; ?>
             <?php
-            // Promote the first result without changing the nine-row page boundaries.
+            // Promote the first result without changing page boundaries.
             if ($blogs && $page === 1 && !$filtered) {
                 $blog = array_shift($blogs);
                 $isFeatured = true;
@@ -112,10 +112,20 @@ function explore_url($search, $category, $page = 1)
                 </div>
             <?php endif; ?>
             <?php if ($pages > 1): ?>
-                <nav class="blog-pages" aria-label="Blog pages">
-                    <?php if ($page > 1): ?><a href="<?= explore_url($search, $category, $page - 1) ?>">← Previous</a><?php endif; ?>
-                    <span>Page <?= $page ?> of <?= $pages ?></span>
-                    <?php if ($page < $pages): ?><a href="<?= explore_url($search, $category, $page + 1) ?>">Next →</a><?php endif; ?>
+                <nav class="blog-pages flex justify-end" aria-label="Blog pages">
+                    <a aria-label="Previous page" <?php if ($page > 1): ?>href="<?= explore_url($search, $category, $page - 1) ?>"<?php else: ?>aria-disabled="true"<?php endif; ?>>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path d="M15 6l-6 6 6 6" />
+                        </svg>
+                    </a>
+                    <?php for ($number = max(1, $page - 2); $number <= min($pages, $page + 2); $number++): ?>
+                        <a href="<?= explore_url($search, $category, $number) ?>" <?= $number === $page ? 'aria-current="page"' : '' ?>><?= $number ?></a>
+                    <?php endfor; ?>
+                    <a aria-label="Next page" <?php if ($page < $pages): ?>href="<?= explore_url($search, $category, $page + 1) ?>"<?php else: ?>aria-disabled="true"<?php endif; ?>>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path d="M9 6l6 6-6 6" />
+                        </svg>
+                    </a>
                 </nav>
             <?php endif; ?>
         </div>
