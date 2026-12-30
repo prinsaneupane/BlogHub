@@ -121,6 +121,17 @@ ALTER TABLE `user`
 ALTER TABLE `story`
   ADD CONSTRAINT `story_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `user` (`user_id`),
   ADD CONSTRAINT `story_ibfk_2` FOREIGN KEY (`category_id`) REFERENCES `category` (`category_id`);
+
+  -- Default blog categories
+-- Default blog categories
+INSERT INTO `category` (`category_id`, `category_name`) VALUES
+  (1, 'Travel'),
+  (2, 'Life Lessons'),
+  (3, 'Food & Culture'),
+  (4, 'Health'),
+  (5, 'Career'),
+  (6, 'Motivation');
+
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
