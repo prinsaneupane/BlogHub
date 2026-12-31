@@ -22,3 +22,6 @@ node_modules/
 !/uploads/blogs/
 /uploads/blogs/*
 !/uploads/blogs/.gitignore
+
+# Testing screenshots
+/screenshots/

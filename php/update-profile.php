@@ -9,11 +9,22 @@ require_once __DIR__ . "/auth/validation.php";
 
 function profile_message($message, $success = false) {
     $_SESSION['profile_notice'] = ['message' => $message, 'success' => $success];
+    if (!$success && in_array(field('action'), ['password', 'security'], true)) {
+        $_SESSION['profile_notice']['editor'] = field('action');
+    }
     redirect_to('profile.php');
 }
 
 $action = field('action');
 $current = field('current');
+
+// Load the password hash only for server-side verification on sensitive updates.
+if (in_array($action, ['security', 'password'], true) ||
+    ($action === 'info' && trim(field('email')) !== $user['email'])) {
+    $user['password'] = $conn->execute_query(
+        'SELECT password FROM user WHERE user_id = ?', [$user_id]
+    )->fetch_column();
+}
 
 if ($action === 'info') {
     $name = trim(field('name'));
@@ -81,7 +92,7 @@ if ($action === 'security') {
         profile_message('The current password is incorrect.');
     }
     $question = field('question');
-    $answer = normalized_answer(field('answer'));
+    $answer = normalized_answer(field('profile_recovery_answer'));
     if (!in_array($question, SECURITY_QUESTIONS, true) || $answer === '') {
         profile_message('Choose a security question and provide an answer of up to 72 bytes.');
     }
@@ -97,7 +108,7 @@ if ($action === 'security') {
     $_SESSION['auth_version'] = ($_SESSION['auth_version'] ?? 0) + 1;
     renew_session();
     $_SESSION['csrf'] = bin2hex(random_bytes(32));
-    profile_message('Security question saved.', true);
+    profile_message('Account recovery information saved.', true);
 }
 
 if ($action === 'password') {

@@ -48,6 +48,7 @@ function explore_url($search, $category, $page = 1)
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="images/logo.png">
     <title>Explore Blogs | BlogHub</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="css/stylesheet.css">

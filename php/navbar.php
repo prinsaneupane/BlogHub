@@ -18,6 +18,9 @@
                         <?php avatar(); ?>
                     </summary>
                     <div>
+                        <?php if ($_SESSION["role"] === "admin"): ?>
+                            <a href="admin-dashboard.php">Admin Dashboard</a>
+                        <?php endif; ?>
                         <a href="creator-dashboard.php">Creator Dashboard</a>
                         <a href="profile.php">My Profile</a>
                         <form method="post" action="php/auth/logout.php">

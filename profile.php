@@ -9,7 +9,7 @@ require_once __DIR__ . '/php/config/db.php';
 $user_id = $_SESSION['user_id'];
 $stmt = mysqli_prepare(
     $conn,
-    'SELECT full_name, email, profile_image, created_at, password, security_question FROM user WHERE user_id = ?'
+    'SELECT full_name, email, profile_image, created_at, security_question FROM user WHERE user_id = ?'
 );
 mysqli_stmt_bind_param($stmt, 'i', $user_id);
 mysqli_stmt_execute($stmt);
@@ -25,6 +25,7 @@ $_SESSION['profile_image'] = $user['profile_image'];
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     require __DIR__ . '/php/update-profile.php';
 }
+$configured = !empty($user['security_question']);
 $notice = $_SESSION['profile_notice'] ?? null;
 unset($_SESSION['profile_notice']);
 ?>
@@ -33,13 +34,14 @@ unset($_SESSION['profile_notice']);
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
+        <link rel="icon" href="images/logo.png">
         <title>My Profile · BlogHub</title>
         <link rel="stylesheet" href="css/stylesheet.css">
         <link rel="stylesheet" href="css/dashboard.css">
-        <link rel="stylesheet" href="css/profile.css?v=2">
-        <script src="js/profile.js?v=2" defer></script>
+        <link rel="stylesheet" href="css/profile.css?v=4">
+        <script src="js/profile.js?v=3" defer></script>
         <link rel="stylesheet" href="css/auth.css">
-        <script src="js/password.js" defer></script>
+        <script src="js/password.js?v=3" defer></script>
     </head>
     <body>
         <div class="dashboard-layout">
@@ -102,41 +104,68 @@ unset($_SESSION['profile_notice']);
                 </section>
 
                 <section class="profile-card">
-                    <h2>Change Password</h2>
-                    <p>Use at least 8 characters and at most 72 bytes. Choose a different password from your current one.</p>
-                    <form method="post" id="password-form">
-                        <?php csrf_input(); ?>
-                        <input type="hidden" name="action" value="password">
-                        <div>
-                            <label for="change-current">Current Password</label>
-                            <input id="change-current" type="password" name="current" autocomplete="current-password" required>
-                        </div>
-                        <div class="fields">
+                    <h2>Password</h2>
+                    <details class="security-editor" <?= ($notice['editor'] ?? '') === 'password' ? 'open' : '' ?>>
+                        <summary>
+                            <span class="secret-mask" aria-hidden="true">••••••••</span>
+                            <span class="add-story-btn">Change Password</span>
+                        </summary>
+                        <p>Use at least 8 characters and at most 72 bytes. Choose a different password from your current one.</p>
+                        <form method="post" id="password-form" autocomplete="off">
+                            <?php csrf_input(); ?>
+                            <input type="hidden" name="action" value="password">
                             <div>
-                                <label for="change-new">New Password</label>
-                                <input id="change-new" type="password" name="password" autocomplete="new-password" minlength="8" required>
+                                <label for="change-current">Current Password</label>
+                                <input id="change-current" data-private-field type="password" name="current" autocomplete="current-password" required>
                             </div>
-                            <div>
-                                <label for="change-confirm">Confirm New Password</label>
-                                <input id="change-confirm" type="password" name="confirm_password" autocomplete="new-password" minlength="8" required>
+                            <div class="fields">
+                                <div>
+                                    <label for="change-new">New Password</label>
+                                    <input id="change-new" data-private-field type="password" name="password" autocomplete="new-password" minlength="8" required>
+                                </div>
+                                <div>
+                                    <label for="change-confirm">Confirm New Password</label>
+                                    <input id="change-confirm" data-private-field type="password" name="confirm_password" autocomplete="new-password" minlength="8" required>
+                                </div>
                             </div>
-                        </div>
-                        <div class="card-actions"><button type="submit" class="add-story-btn">Update Password</button></div>
-                    </form>
+                            <div class="card-actions">
+                                <button type="submit" class="add-story-btn">Save Changes</button>
+                                <a class="cancel-edit" href="profile.php">Cancel</a>
+                            </div>
+                        </form>
+                    </details>
                 </section>
                 <section class="profile-card">
                     <h2>Account Recovery</h2>
-                    <p>Set or update your security question. Saving will sign you out on other devices.</p>
-                    <form method="post">
-                        <?php csrf_input(); ?>
-                        <input type="hidden" name="action" value="security">
-                        <?php require __DIR__ . '/php/auth/question-fields.php'; ?>
-                        <label for="security-current">Current Password</label>
-                        <input id="security-current" type="password" name="current" autocomplete="current-password" required>
-                        <div class="card-actions">
-                            <button class="add-story-btn" type="submit">Save Security Question</button>
-                        </div>
-                    </form>
+                    <details class="security-editor" <?= ($notice['editor'] ?? '') === 'security' ? 'open' : '' ?>>
+                        <summary>
+                            <span class="recovery-info">
+                                <span class="recovery-status <?= $configured ? 'configured' : '' ?>">
+                                    <?= $configured ? 'Configured' : 'Not Configured' ?>
+                                </span>
+                                <?php if ($configured): ?>
+                                    <span><?= htmlspecialchars($user['security_question']) ?></span>
+                                    <span>Security Answer <span class="secret-mask" aria-hidden="true">••••••••</span></span>
+                                <?php endif; ?>
+                            </span>
+                            <span class="add-story-btn"><?= $configured ? 'Change Recovery Details' : 'Set Up Account Recovery' ?></span>
+                        </summary>
+                        <p>Saving will sign you out on other devices.</p>
+                        <form method="post" id="recovery-form" autocomplete="off">
+                            <?php csrf_input(); ?>
+                            <input type="hidden" name="action" value="security">
+                            <?php
+                                $answerField = 'profile_recovery_answer';
+                                require __DIR__ . '/php/auth/question-fields.php';
+                            ?>
+                            <label for="security-current">Current Password</label>
+                            <input id="security-current" data-private-field type="password" name="current" autocomplete="current-password" required>
+                            <div class="card-actions">
+                                <button type="submit" class="add-story-btn">Save Changes</button>
+                                <a class="cancel-edit" href="profile.php">Cancel</a>
+                            </div>
+                        </form>
+                    </details>
                 </section>
             </main>
         </div>

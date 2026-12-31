@@ -5,10 +5,10 @@ require_once __DIR__ . '/cover.php';
 
 const BLOG_FIELDS = 's.story_id, s.title, s.content, s.cover_image, s.created_at,
     c.category_id, c.category_name, u.user_id, u.full_name, u.profile_image';
-const PUBLISHED_BLOGS = " FROM story s
+const BLOG_JOINS = " FROM story s
     JOIN category c ON c.category_id = s.category_id
-    JOIN user u ON u.user_id = s.user_id
-    WHERE s.status = 'published'";
+    JOIN user u ON u.user_id = s.user_id";
+const PUBLISHED_BLOGS = BLOG_JOINS . " WHERE s.status = 'published'";
 
 function blog_cover($blog) {
     return saved_cover($blog['cover_image']) ?? 'images/blog-landscape.svg';

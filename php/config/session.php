@@ -31,9 +31,10 @@ if (isset($_SESSION['user_id']) && time() - ($_SESSION['last_active'] ?? 0) >= 1
 if (isset($_SESSION['user_id'])) {
     require_once __DIR__ . '/db.php';
     $version = $conn->execute_query(
-        'SELECT auth_version FROM user WHERE user_id = ?',
+        "SELECT auth_version, role FROM user WHERE user_id = ? AND account_status = 'active'",
         [$_SESSION['user_id']]
     )->fetch_row();
+    $_SESSION["role"] = $version[1] ?? "user";
     if (!$version || (int)$version[0] !== ($_SESSION['auth_version'] ?? 0)) {
         $_SESSION = [];
         renew_session();

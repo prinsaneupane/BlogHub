@@ -1,10 +1,11 @@
 document.querySelectorAll('input[type="password"]').forEach(input => {
+    const label = input.name.endsWith('_recovery_answer') ? 'security answer' : 'password';
     const wrapper = document.createElement('span');
     wrapper.className = 'password-field';
     const button = document.createElement('button');
     button.type = 'button';
     button.setAttribute('aria-controls', input.id);
-    button.setAttribute('aria-label', 'Show password');
+    button.setAttribute('aria-label', 'Show ' + label);
     button.innerHTML = `
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
             stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
@@ -14,9 +15,27 @@ document.querySelectorAll('input[type="password"]').forEach(input => {
         </svg>`;
     input.replaceWith(wrapper);
     wrapper.append(input, button);
+    if (input.matches('[data-recovery-secret], [data-private-field]')) {
+        // Keep saved credentials out of sensitive fields until the user focuses them.
+        const clearSecret = () => {
+            input.value = '';
+            input.type = 'password';
+            input.readOnly = true;
+            button.setAttribute('aria-label', 'Show ' + label);
+        };
+        clearSecret();
+        input.form?.addEventListener('reset', () => {
+            clearSecret();
+            input.setCustomValidity('');
+        });
+        input.addEventListener('focus', () => { input.readOnly = false; });
+        window.addEventListener('pageshow', event => {
+            if (event.persisted) clearSecret();
+        });
+    }
     button.addEventListener('click', () => {
         const show = input.type === 'password';
         input.type = show ? 'text' : 'password';
-        button.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+        button.setAttribute('aria-label', show ? 'Hide ' + label : 'Show ' + label);
     });
 });

@@ -18,7 +18,7 @@ if (valid_email($email) && $input_password !== '') {
         require_once __DIR__ . '/../config/db.php';
         $stmt = mysqli_prepare(
             $conn,
-            'SELECT user_id, full_name, email, profile_image, password, auth_version FROM user WHERE email = ?'
+            'SELECT user_id, full_name, email, profile_image, password, auth_version, role, account_status FROM user WHERE email = ?'
         );
         mysqli_stmt_bind_param($stmt, 's', $email);
         mysqli_stmt_execute($stmt);
@@ -26,6 +26,10 @@ if (valid_email($email) && $input_password !== '') {
 
         if ($user && password_verify($input_password, $user['password'])) {
             login_attempt($email, true);
+            if ($user['account_status'] !== 'active') {
+                $_SESSION['error'] = 'This account is suspended. Contact the administrator.';
+                redirect_to('../../login.php?next=' . urlencode($next));
+            }
             renew_session();
             $_SESSION = [
                 'user_id' => $user['user_id'],
@@ -36,6 +40,7 @@ if (valid_email($email) && $input_password !== '') {
                 'last_active' => time(),
                 'csrf' => bin2hex(random_bytes(32))
             ];
+            if ($user["role"] === "admin") redirect_to("../../admin-dashboard.php");
             redirect_to('../../' . $next);
         }
     }

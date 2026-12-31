@@ -55,3 +55,9 @@ function upload_cover() {
     }
     return 'uploads/blogs/' . $name;
 }
+
+function remove_unused_cover($conn, $path) {
+    if ($path && !$conn->execute_query('SELECT 1 FROM story WHERE cover_image = ? LIMIT 1', [$path])->num_rows) {
+        discard_cover($path);
+    }
+}

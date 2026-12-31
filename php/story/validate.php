@@ -82,12 +82,6 @@ function lock_blog($conn, $story_id, $user_id) {
     return $row['cover_image'];
 }
 
-function remove_unused_cover($conn, $path) {
-    if ($path && !$conn->execute_query('SELECT 1 FROM story WHERE cover_image = ? LIMIT 1', [$path])->num_rows) {
-        discard_cover($path);
-    }
-}
-
 function save_story($conn, $user_id, $story_id = 0) {
     [$title, $category, $content, $status] = story_fields($conn, $story_id);
     $new = null;

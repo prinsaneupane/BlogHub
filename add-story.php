@@ -18,6 +18,7 @@ require __DIR__ . '/php/story/editor-state.php';
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="icon" href="images/logo.png">
         <title>Add Blog | BlogHub</title>
 
         <link rel="stylesheet" href="css/stylesheet.css">

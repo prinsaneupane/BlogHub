@@ -51,3 +51,13 @@ if (passwordForm) {
     };
     passwordForm.addEventListener('input', validatePasswordForm);
 }
+
+document.querySelectorAll('.security-editor').forEach(editor => {
+    const form = editor.querySelector('form');
+    editor.querySelector('.cancel-edit').addEventListener('click', event => {
+        event.preventDefault();
+        form.reset();
+        editor.open = false;
+        editor.querySelector('summary').focus();
+    });
+});

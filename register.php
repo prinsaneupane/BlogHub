@@ -12,6 +12,7 @@ unset($_SESSION['error']);
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <link rel="icon" href="images/logo.png">
         <title>Register - BlogHub</title>
 
         <script src="https://cdn.tailwindcss.com"></script>
@@ -19,7 +20,7 @@ unset($_SESSION['error']);
         <link rel="stylesheet" href="css/stylesheet.css" />
         <link rel="stylesheet" href="css/register.css" />
         <link rel="stylesheet" href="css/auth.css">
-        <script src="js/password.js" defer></script>
+        <script src="js/password.js?v=2" defer></script>
     </head>
     <body>
         <?php require __DIR__ . '/php/navbar.php'; ?>
@@ -94,7 +95,10 @@ unset($_SESSION['error']);
                             />
                         </div>
 
-                        <?php require __DIR__ . '/php/auth/question-fields.php'; ?>
+                        <?php
+                            $answerField = 'registration_recovery_answer';
+                            require __DIR__ . '/php/auth/question-fields.php';
+                        ?>
 
                         <button type="submit" class="register-submit">
                             Create My Account

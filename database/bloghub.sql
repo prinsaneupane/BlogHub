@@ -52,6 +52,8 @@ CREATE TABLE `story` (
 --
 
 CREATE TABLE `user` (
+  `role` ENUM('user','admin') NOT NULL DEFAULT 'user',
+  `account_status` ENUM('active','suspended') NOT NULL DEFAULT 'active',
   `user_id` int(11) NOT NULL,
   `full_name` varchar(100) NOT NULL,
   `email` varchar(150) NOT NULL,

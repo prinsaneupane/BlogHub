@@ -83,7 +83,7 @@ if ($step === 'email') {
 }
 
 if ($step === 'answer') {
-    $answer = normalized_answer(field('answer'));
+    $answer = normalized_answer(field('verification_recovery_answer'));
     if ($answer === '') {
         recovery_redirect('Enter an answer of up to 72 bytes.');
     }

@@ -30,7 +30,7 @@ if ($input_password !== field('confirm_password')) {
 
 require_once __DIR__ . '/questions.php';
 $question = field('question');
-$answer = normalized_answer(field('answer'));
+$answer = normalized_answer(field('registration_recovery_answer'));
 if (!in_array($question, SECURITY_QUESTIONS, true) || $answer === '') {
     registration_error('Choose a security question and provide an answer of up to 72 bytes.');
 }
@@ -40,8 +40,8 @@ $answer_hash = password_hash($answer, PASSWORD_DEFAULT);
 $hash = password_hash($input_password, PASSWORD_DEFAULT);
 $stmt = mysqli_prepare(
     $conn,
-    'INSERT INTO user (full_name, email, password, security_question, security_answer_hash)
-     VALUES (?, ?, ?, ?, ?)'
+    'INSERT INTO user (full_name, email, password, security_question, security_answer_hash, role)
+     VALUES (?, ?, ?, ?, ?, \'user\')'
 );
 mysqli_stmt_bind_param($stmt, 'sssss', $name, $email, $hash, $question, $answer_hash);
 try {

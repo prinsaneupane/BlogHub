@@ -9,11 +9,12 @@ unset($_SESSION['recovery_error']);
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
+        <link rel="icon" href="images/logo.png">
         <title>Forgot Password · BlogHub</title>
         <link rel="stylesheet" href="css/stylesheet.css">
         <link rel="stylesheet" href="css/login.css">
         <link rel="stylesheet" href="css/auth.css">
-        <script src="js/password.js" defer></script>
+        <script src="js/password.js?v=2" defer></script>
     </head>
     <body>
         <main class="login-page recovery-page">
@@ -44,8 +45,10 @@ unset($_SESSION['recovery_error']);
                             <button class="login-submit" type="submit">Continue</button>
                         <?php elseif ($step === 'answer'): ?>
                             <div class="form-group">
-                                <label for="answer"><?= htmlspecialchars($recovery['question']) ?></label>
-                                <input id="answer" name="answer" type="text" maxlength="72" autocomplete="off" required>
+                                <label for="verification_recovery_answer"><?= htmlspecialchars($recovery['question']) ?></label>
+                                <input id="verification_recovery_answer" name="verification_recovery_answer"
+                                    type="password" data-recovery-secret autocomplete="off"
+                                    placeholder="Enter your security answer" maxlength="72" required>
                             </div>
                             <button class="login-submit" type="submit">Verify Answer</button>
                         <?php else: ?>

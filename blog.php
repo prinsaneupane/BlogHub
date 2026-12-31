@@ -5,7 +5,12 @@ $next = 'index.php';
 $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT, [
     'options' => ['min_range' => 1, 'max_range' => 2147483647]
 ]);
-$blog = $id ? $conn->execute_query('SELECT ' . BLOG_FIELDS . PUBLISHED_BLOGS .
+$preview = isset($_GET['preview']);
+if ($preview) {
+    require __DIR__ . '/php/admin/guard.php';
+}
+$source = $preview ? BLOG_JOINS . " WHERE s.status = 'draft'" : PUBLISHED_BLOGS;
+$blog = $id ? $conn->execute_query('SELECT ' . BLOG_FIELDS . $source .
     ' AND s.story_id = ?', [$id])->fetch_assoc() : null;
 if (!$blog) {
     http_response_code(404);
@@ -16,6 +21,7 @@ if (!$blog) {
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="images/logo.png">
     <title><?= htmlspecialchars($blog['title'] ?? 'Blog not found') ?> | BlogHub</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="css/stylesheet.css">
@@ -28,7 +34,12 @@ if (!$blog) {
     <article class="reader">
         <header class="journal-header">
             <div class="site-width">
+                <?php if ($preview): ?>
+                    <a class="back-link" href="admin-dashboard.php?page=blogs">← Manage Blogs</a>
+                    <p>Private draft preview</p>
+                <?php else: ?>
                 <a class="back-link" href="explore.php">← Back to Explore</a>
+                <?php endif; ?>
                 <?php if ($blog): ?>
                     <div class="blog-meta">
                         <a href="explore.php?category=<?= (int) $blog['category_id'] ?>"><?= htmlspecialchars($blog['category_name']) ?></a>
